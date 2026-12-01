@@ -104,7 +104,9 @@ import { run } from "./utility/taskHandler.js";
 
 //2017 
 // await run(2017, 1, 1, 9, 1203);
-await run(2017, 1, 2, 4, 1146);
+// await run(2017, 1, 2, 4, 1146);
+// await run(2017, 2, 1, 18, 34581);
+await run(2017, 2, 2, 9, 214);
 
 //2020
 // await run(2020, 14, 1, 165, 10452688630537);
