@@ -14,10 +14,10 @@ Current stats:
 - [2019]  3* / 50*.
 - [2018]  2* / 50*.
 - [2017]  0* / 50*.
-- [2016] 48* / 50*.
+- [2016] 50* / 50*.
 - [2015] 50* / 50*.
 
-Total stars: 356*
+Total stars: 358*
 
 To run the program on existing puzzles:
 - In src/app.js, specify which puzzle to run.
