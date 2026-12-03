@@ -114,7 +114,9 @@ import { run } from "./utility/taskHandler.js";
 // await run(2017, 5, 1, 5, 396086);
 // await run(2017, 5, 2, 10, 28675390);
 // await run(2017, 6, 1, 5, 6681);
-await run(2017, 6, 2, 4, 2392);
+// await run(2017, 6, 2, 4, 2392);
+// await run(2017, 7, 1, "tknk", "mwzaxaj");
+// await run(2017, 7, 2, 60);
 
 //2020
 // await run(2020, 14, 1, 165, 10452688630537);
@@ -219,4 +221,5 @@ await run(2017, 6, 2, 4, 2392);
 // await run(2026, 1, 2, 193050, 104035328);
 // await run(2026, 2, 1, 16, 3798);
 // await run(2026, 2, 2, 32, 6313);
-// await run(2026, 3, 1, 0);
+// await run(2026, 3, 1, 5, 322);
+await run(2026, 3, 2, 5, 1281);
