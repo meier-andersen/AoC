@@ -233,4 +233,7 @@ import { run } from "./utility/taskHandler.js";
 // await run(2026, 4, 1, 16, 8148);
 // await run(2026, 4, 2, 16, 1705);
 // await run(2026, 5, 1, 4268);
-await run(2026, 5, 2, 35332647, 38184659);
+// await run(2026, 5, 2, 35332647, 38184659);
+// await run(2026, 6, 1, 6, 1330);
+// await run(2026, 6, 2, '12,22', '35,54');
+await run(2026, 7, 1, '10185,13797')
