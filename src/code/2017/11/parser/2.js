@@ -1,7 +1,3 @@
 export const parse = (input) => {
-  const data = [];
-  input.forEach((element) => {
-    data.push(element);
-  });
-  return data;
+  return input[0].split(",");
 };

@@ -1,20 +1,14 @@
 export const run = (input) => {
-  const location = calcLocation(input); 
-  console.log(location)
+  const location = calcLocation(input);
   return calcResult(location);
 };
 
 const calcResult = location => {
-  let steps = 0;
-  const smallest = location.r > location.c ? location.c : location.r;
-  steps += smallest;
-  location.r -= smallest;
-  location.c -= smallest;
+  const diagonalSteps = location.c;
+  const remainingVertical = Math.max(0, location.r - diagonalSteps * 0.5);
 
-  steps += location.r + location.c;
-
-  return steps;
-}
+  return diagonalSteps + remainingVertical;
+};
 
 const calcLocation = input => {
   let r = 0;
@@ -22,30 +16,30 @@ const calcLocation = input => {
 
   input.forEach(move => {
     switch(move) {
-      case "n": 
+      case "n":
         r--;
-      break;
+        break;
       case "s":
         r++;
-      break;
+        break;
       case "ne":
         r -= 0.5;
         c++;
-      break;
-      case "se": 
+        break;
+      case "se":
         r += 0.5;
         c++;
-      break;
-      case "ne":
+        break;
+      case "nw":
         r -= 0.5;
         c--;
-      break;
-      case "se": 
+        break;
+      case "sw":
         r += 0.5;
         c--;
-      break;
+        break;
     }
-  })
+  });
 
   return {r: Math.abs(r), c: Math.abs(c)};
-}
+};

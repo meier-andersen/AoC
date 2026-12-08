@@ -4,7 +4,7 @@ Unfortuantly all my code has been lost, so for 2024 I have to start over.
 The project will be setup so new years and days can be added dynamically. 
 
 Current stats:
-- [2026] 14* / 24* (AoC++).
+- [2026] 16* / 24* (AoC++).
 - [2025] 24* / 24* (AoC++).
 - [2024] 50* / 50* (AoC++).
 - [2023] 50* / 50* (AoC++).
@@ -13,11 +13,11 @@ Current stats:
 - [2020] 27* / 50*.
 - [2019]  3* / 50*.
 - [2018]  2* / 50*.
-- [2017] 20* / 50*.
+- [2017] 22* / 50*.
 - [2016] 50* / 50*.
 - [2015] 50* / 50*.
 
-Total stars: 390*
+Total stars: 394*
 
 To run the program on existing puzzles:
 - In src/app.js, specify which puzzle to run.
