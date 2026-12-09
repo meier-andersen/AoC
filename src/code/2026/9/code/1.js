@@ -1,201 +1,146 @@
-const connections = {
-  "|": "UD",
-  "-": "LR",
-  "F": "DR",
-  "7": "DL",
-  "L": "UR",
-  "J": "UL"
+export const run = (input) => {
+  buildMap(input);
+  return calcScore(input);
 };
+
+const calcScore = map => {
+  let score = 0;
+
+  for(let r = 0; r < map.length; r++) {
+    for(let c = 0; c < map[0].length; c++) {
+      const curr = map[r][c];
+
+      if(curr === "." || curr === "#")
+        continue;
+
+      score += baseFactor[curr] * (1 + r + (c * 1000));
+    }
+  }
+
+  return score;
+}
+
+const baseFactor = {
+  "|": 2,
+  "-": 3,
+  "F": 5,
+  "7": 7,
+  "L": 11,
+  "J": 13
+}
 
 const buildMap = map => {
-  const tiles = [];
-  const edges = [];
+  let changes = true;
 
-  const grid = map.map((row, r) => row.map((symbol, c) => {
-    if (symbol === "#") return null;
+  const length = map.length;
+  const height = map[0].length;
 
-    const tile = {
-      id: tiles.length,
-      r,
-      c,
-      symbol,
-      edges: []
-    };
+  map[0][0] = "F";
+  map[0][height-1] = "7";
+  map[length-1][0] = "L";
+  map[length-1][height-1] = "J";
 
-    tiles.push(tile);
-    return tile;
-  }));
+  while(changes) {
+    changes = false;
 
-  const addEdge = (a, b, dirA, dirB) => {
-    if (!b) return;
-
-    const id = edges.length;
-
-    edges.push({ a: a.id, b: b.id });
-
-    a.edges.push({ id, dir: dirA });
-    b.edges.push({ id, dir: dirB });
-  };
-
-  // Opret alle potentielle forbindelser
-  for (const tile of tiles) {
-    const { r, c } = tile;
-
-    addEdge(tile, grid[r]?.[c + 1], "R", "L");
-    addEdge(tile, grid[r + 1]?.[c], "D", "U");
-  }
-
-  // null  = ukendt forbindelse
-  // true  = aktiv forbindelse
-  // false = blokeret forbindelse
-  const state = Array(edges.length).fill(null);
-
-  // Registrer allerede kendte symboler
-  for (const tile of tiles) {
-    if (tile.symbol === ".") continue;
-
-    const dirs = connections[tile.symbol];
-
-    if (!dirs || [...dirs].some(dir =>
-      !tile.edges.some(e => e.dir === dir)
-    )) {
-      throw new Error("Invalid trace");
-    }
-
-    for (const { id, dir } of tile.edges) {
-      const value = dirs.includes(dir);
-
-      if (state[id] !== null && state[id] !== value) {
-        throw new Error("Conflicting traces");
-      }
-
-      state[id] = value;
-    }
-  }
-
-  const solve = state => {
-    let changes = true;
-
-    while (changes) {
-      changes = false;
-
-      // Regel 1: Alle felter skal have præcis
-      // to aktive forbindelser
-      for (const tile of tiles) {
-        const connected = tile.edges.filter(
-          e => state[e.id] === true
-        );
-
-        const unknown = tile.edges.filter(
-          e => state[e.id] === null
-        );
-
-        if (connected.length > 2 ||
-            connected.length + unknown.length < 2) {
-          return null;
-        }
-
-        if (connected.length === 2 ||
-            connected.length + unknown.length === 2) {
-
-          for (const { id } of unknown) {
-            state[id] = connected.length !== 2;
-            changes = true;
-          }
-        }
-      }
-
-      // Regel 2: Find sammenhængende grupper
-      // ved hjælp af Union-Find
-      const parent = tiles.map(t => t.id);
-      const size = tiles.map(() => 1);
-
-      const find = x => {
-        while (parent[x] !== x) {
-          parent[x] = parent[parent[x]];
-          x = parent[x];
-        }
-
-        return x;
-      };
-
-      for (let i = 0; i < edges.length; i++) {
-        if (state[i] !== true) continue;
-
-        const { a, b } = edges[i];
-
-        let rootA = find(a);
-        let rootB = find(b);
-
-        // Vi har fundet en lukket løkke
-        if (rootA === rootB) {
-          if (size[rootA] !== tiles.length) {
-            return null;
-          }
-
+    for(let r = 0; r < length; r++) {
+      for(let c = 0; c < height; c++) {
+        if(map[r][c] !== ".")
           continue;
-        }
 
-        // Sammenlæg de to grupper
-        if (size[rootA] < size[rootB]) {
-          [rootA, rootB] = [rootB, rootA];
-        }
+        const up = r > 0 ? map[r-1][c] : "#"; 
+        const down = r < height - 1 ? map[r+1][c] : "#";
+        const left = c > 0 ? map[r][c-1] : "#";
+        const right = c < length - 1 ? map[r][c+1] : "#";
 
-        parent[rootB] = rootA;
-        size[rootA] += size[rootB];
-      }
-
-      // Bloker forbindelser, der vil skabe
-      // en isoleret løkke
-      for (let i = 0; i < edges.length; i++) {
-        if (state[i] !== null) continue;
-
-        const { a, b } = edges[i];
-        const root = find(a);
-
-        if (root === find(b) &&
-            size[root] < tiles.length) {
-
-          state[i] = false;
+        if(canSetF(up, down, left, right)) {
           changes = true;
+          map[r][c] = "F";
+        }
+        else if(canSet7(up, down, left, right)) {
+          changes = true;
+          map[r][c] = "7";
+        }
+        else if(canSetdash(up, down, left, right)) {
+          changes = true;
+          map[r][c] = "-";
+        }
+        else if(canSetL(up, down, left, right)) {
+          changes = true;
+          map[r][c] = "L";
+        }
+        else if(canSetJ(up, down, left, right)) {
+          changes = true;
+          map[r][c] = "J";
+        }
+        else if(canSetdash2(up, down, left, right)) {
+          changes = true;
+          map[r][c] = "|";
         }
       }
     }
-
-    // Regel 3: Backtracking, hvis vi sidder fast
-    const id = state.indexOf(null);
-
-    if (id === -1) return state;
-
-    const attempt = [...state];
-    attempt[id] = true;
-
-    const result = solve(attempt);
-
-    if (result !== null) return result;
-
-    state[id] = false;
-
-    return solve(state);
-  };
-
-  const result = solve(state);
-
-  if (result === null) {
-    throw new Error("No solution found");
   }
+}
 
-  // Konverter forbindelserne tilbage til symboler
-  for (const tile of tiles) {
-    const dirs = tile.edges
-      .filter(e => result[e.id])
-      .map(e => e.dir);
+const canSetF = (up, down, left, right) => {
+  return (isUpBlocked(up) && isLeftBlocked(left)) || (isDownOk(down) && isRightOk(right));
+}
 
-    map[tile.r][tile.c] = Object.keys(connections)
-      .find(symbol =>
-        [...connections[symbol]].every(
-          dir => dirs.includes(dir)
-        )
-      );
-  }
-};
+const canSet7 = (up, down, left, right) => {
+  return (isUpBlocked(up) && isRightBlocked(right)) || (isDownOk(down) && isLeftOk(left));
+}
+
+const canSetdash = (up, down, left, right) => {
+  return (isUpBlocked(up) && isDownBlocked(down)) || (isLeftOk(left) && isRightOk(right));
+}
+
+const canSetL = (up, down, left, right) => {
+  return (isDownBlocked(down) && isLeftBlocked(left)) || (isUpOk(up) && isRightOk(right));
+}
+
+const canSetJ = (up, down, left, right) => {
+  return (isDownBlocked(down) && isRightBlocked(right)) || (isUpOk(up) && isLeftOk(left));
+}
+
+const canSetdash2 = (up, down, left, right) => {
+  return (isLeftBlocked(left) && isRightBlocked(right)) || (isUpOk(up) && isDownOk(down));
+}
+
+const isLeftBlocked = l => {
+  return ["#", "J", "7", "|"].includes(l);
+}
+
+const isLeftOk = l => {
+  return ["L", "F", "-"].includes(l);
+}
+
+const isRightBlocked = r => {
+  return ["#", "L", "F", "|"].includes(r);
+}
+
+const isRightOk = r => {
+  return ["J", "7", "-"].includes(r);
+}
+
+const isUpBlocked = u => {
+  return [ "#", "L", "J", "-"].includes(u);
+}
+
+const isUpOk = u => {
+  return ["F", "7", "|"].includes(u); 
+}
+
+const isDownBlocked = d => {
+  return ["#", "F", "7", "-"].includes(d);
+}
+
+const isDownOk = d => {
+  return ["J", "L", "|"].includes(d); 
+}
+
+const printMap = map => {
+  console.log("------------------------");
+  map.forEach(line => {
+    console.log(line.join(""));
+  })
+}
